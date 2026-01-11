@@ -7,6 +7,16 @@ requires-python = ">=3.13"
 dependencies = [
     "typer>=0.12.0",
     "mle-registry",
+    "mle-contracts",
+    "mle-runtime",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.0.0",
+    "ruff>=0.1.0",
+    "pylint>=3.0.0",
 ]
 
 [tool.uv.workspace]
@@ -20,3 +30,26 @@ members = [
 
 [tool.uv.sources]
 mle-registry = { workspace = true }
+mle-contracts = { workspace = true }
+mle-runtime = { workspace = true }
+
+[tool.ruff]
+line-length = 160
+target-version = "py313"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+]
+ignore = [
+    "E501",  # line too long (handled by formatter)
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["mle_contracts", "mle_eval", "mle_registry", "mle_rollout", "mle_runtime"]

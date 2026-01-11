@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
+
 import yaml
 
 
@@ -24,7 +26,7 @@ class RegistryPaths:
     def prompt_path(self, feature: str, version: str) -> Path:
         """Construct path to a prompt template file."""
         return self.root / "prompts" / feature / f"{version}.jinja"
-    
+
     def pipeline_path(self, feature: str, version: str) -> Path:
         """Construct path to a pipeline configuration file."""
         return self.root / "pipelines" / feature / f"{version}.yaml"
@@ -56,7 +58,10 @@ def load_prompt(paths: RegistryPaths, feature: str, version: str) -> str:
 def load_pipeline(paths: RegistryPaths, feature: str, version: str) -> dict[str, Any]:
     """Load and parse pipeline configuration from the registry."""
     raw = _read_text(paths.pipeline_path(feature, version))
-    data = yaml.safe_load(raw)
+    try:
+        data = yaml.safe_load(raw)
+    except Exception as e:
+        raise RegistryError(f"Failed to parse pipeline YAML: {paths.pipeline_path(feature, version)} - {e}") from e
     if not isinstance(data, dict):
         raise RegistryError(f"Pipeline must be a YAML mapping: {paths.pipeline_path(feature, version)}")
     return data
@@ -65,7 +70,10 @@ def load_pipeline(paths: RegistryPaths, feature: str, version: str) -> dict[str,
 def load_policy(paths: RegistryPaths, policy_name: str, version: str) -> dict[str, Any]:
     """Load and parse policy configuration from the registry."""
     raw = _read_text(paths.policy_path(policy_name, version))
-    data = yaml.safe_load(raw)
+    try:
+        data = yaml.safe_load(raw)
+    except Exception as e:
+        raise RegistryError(f"Failed to parse policy YAML: {paths.policy_path(policy_name, version)} - {e}") from e
     if not isinstance(data, dict):
         raise RegistryError(f"Policy must be a YAML mapping: {paths.policy_path(policy_name, version)}")
     return data

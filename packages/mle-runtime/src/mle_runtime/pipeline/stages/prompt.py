@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from jinja2 import Template
 
+
 def render_prompt(state: dict) -> None:
     """Render the prompt template."""
 

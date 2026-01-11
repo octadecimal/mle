@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 
+
 def invoke_model(state: dict) -> None:
     """Invoke the model."""
     prompt = state.get("prompt") or ""

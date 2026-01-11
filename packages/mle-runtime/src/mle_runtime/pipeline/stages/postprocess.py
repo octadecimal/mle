@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+
 def postprocess(state: dict) -> None:
     """Postprocess the output."""
 

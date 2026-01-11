@@ -6,6 +6,7 @@ from mle_contracts.feature_request import FeatureRequest
 from mle_registry.loader import RegistryPaths, load_feature_bundle
 from mle_runtime.runtime import invoke_feature
 
+
 def main() -> None:
     """Load a feature bundle, run it with the first golden dataset entry, and print the response."""
 

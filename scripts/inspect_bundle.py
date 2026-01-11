@@ -4,6 +4,7 @@ from pathlib import Path
 
 from mle_registry.loader import RegistryPaths, load_feature_bundle
 
+
 def main() -> None:
     """Load and display information about a feature bundle from the registry."""
     repo_root = Path(__file__).resolve().parents[1]
