@@ -4,3 +4,9 @@ stages:
   - invoke_model
   - postprocess
   - observe
+
+format:
+  max_chars: 240
+  must_include: []
+  must_not_include: []
+  must_match_regex: []

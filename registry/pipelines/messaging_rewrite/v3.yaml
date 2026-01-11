@@ -1,0 +1,13 @@
+stages:
+  - validate_input
+  - render_prompt
+  - invoke_model
+  - postprocess
+  - observe
+
+format:
+  max_chars: 50
+  must_include:
+    - 'please'
+  must_not_include: []
+  must_match_regex: []
