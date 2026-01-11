@@ -183,6 +183,7 @@ poetry.toml
 
 # Eval results
 results/eval_runs/
+results/shadow/
 
 # LSP config files
 pyrightconfig.json

@@ -325,12 +325,14 @@ version = "0.1.0"
 source = { editable = "packages/mle-runtime" }
 dependencies = [
     { name = "jinja2" },
+    { name = "mle-eval" },
     { name = "mle-rollout" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "jinja2", specifier = ">=3.0.0" },
+    { name = "mle-eval", editable = "packages/mle-eval" },
     { name = "mle-rollout", editable = "packages/mle-rollout" },
 ]
 

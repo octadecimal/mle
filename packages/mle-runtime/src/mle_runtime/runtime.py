@@ -16,6 +16,15 @@ from mle_runtime.pipeline.stages.validate import validate_input
 from mle_runtime.routing import get_shadow_version, select_served_version
 
 try:
+    from mle_eval.shadow_analysis import compute_regression, compute_violations
+    from mle_eval.shadow_storage import write_shadow_record
+except ImportError:
+    # mle-eval is optional
+    compute_violations = None
+    compute_regression = None
+    write_shadow_record = None
+
+try:
     from mle_rollout.promotion import require_eval_passed
 except ImportError:
     # mle-rollout is optional
@@ -177,6 +186,36 @@ def invoke_active_feature(
                 )
                 # Update served response metadata to include shadow version
                 served_response.metadata.shadow_version = shadow_version
+
+                # Record shadow diff if analysis available
+                if compute_violations and compute_regression and write_shadow_record:
+                    try:
+                        baseline_format_config = served_bundle.pipeline.get("format")
+                        shadow_format_config = shadow_bundle.pipeline.get("format")
+
+                        baseline_violations = compute_violations(served_response, baseline_format_config)
+                        shadow_violations = compute_violations(shadow_response, shadow_format_config)
+                        has_regression = compute_regression(baseline_violations, shadow_violations)
+
+                        from datetime import UTC, datetime
+
+                        write_shadow_record(
+                            feature=feature,
+                            trace_id=served_response.metadata.trace_id,
+                            member_id=request.member_id,
+                            timestamp=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+                            served_version=served_version,
+                            shadow_version=shadow_version,
+                            baseline_violations=baseline_violations,
+                            shadow_violations=shadow_violations,
+                            regression=has_regression,
+                            output_lengths={
+                                "baseline": len(served_response.output_text),
+                                "shadow": len(shadow_response.output_text),
+                            },
+                        )
+                    except Exception as e:
+                        logger.warning(f"Failed to record shadow diff: {e}")
             except Exception as e:
                 logger.warning(
                     f"Shadow execution failed (non-blocking): feature={feature} "

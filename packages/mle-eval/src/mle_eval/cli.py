@@ -7,6 +7,7 @@ import sys
 import typer
 
 from mle_eval.runner import run_eval
+from mle_eval.shadow_storage import read_shadow_records
 
 app = typer.Typer(help="MLE evaluation harness.")
 
@@ -74,6 +75,47 @@ def run(
 
     # Exit with appropriate code
     sys.exit(0 if record["passed"] else 1)
+
+
+@app.command()
+def shadow_report(
+    feature: str = typer.Option(..., "--feature", "-f", help="Feature name"),
+    date: str = typer.Option(..., "--date", "-d", help="Date in YYYY-MM-DD format"),
+) -> None:
+    """Generate shadow health report from shadow records."""
+    records = read_shadow_records(feature, date)
+
+    if not records:
+        print(f"No shadow records found for feature={feature} date={date}")
+        sys.exit(1)
+
+    total = len(records)
+    regressions = sum(1 for r in records if r.get("regression", False))
+    regression_pct = (regressions / total * 100) if total > 0 else 0.0
+
+    # Aggregate violation counts
+    baseline_policy_violations = sum(r.get("baseline_violations", {}).get("policy", 0) for r in records)
+    baseline_format_violations = sum(r.get("baseline_violations", {}).get("format", 0) for r in records)
+    shadow_policy_violations = sum(r.get("shadow_violations", {}).get("policy", 0) for r in records)
+    shadow_format_violations = sum(r.get("shadow_violations", {}).get("format", 0) for r in records)
+
+    # Version breakdown
+    version_counts: dict[str, int] = {}
+    for r in records:
+        key = f"{r.get('served_version')}->{r.get('shadow_version')}"
+        version_counts[key] = version_counts.get(key, 0) + 1
+
+    print(f"SHADOW REPORT: feature={feature} date={date}")
+    print(f"Total shadowed requests: {total}")
+    print(f"Regressions: {regressions} ({regression_pct:.1f}%)")
+    print("\nViolation Summary:")
+    print(f"  Baseline: policy={baseline_policy_violations} format={baseline_format_violations}")
+    print(f"  Shadow:   policy={shadow_policy_violations} format={shadow_format_violations}")
+    print("\nVersion Breakdown:")
+    for version_pair, count in sorted(version_counts.items()):
+        print(f"  {version_pair}: {count}")
+
+    sys.exit(0 if regression_pct < 10.0 else 1)  # Exit 1 if >10% regression
 
 
 def main() -> None:

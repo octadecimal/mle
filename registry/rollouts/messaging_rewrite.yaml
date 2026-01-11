@@ -1,5 +1,4 @@
 feature: messaging_rewrite
-mode: canary
+mode: shadow
 baseline: v1
 candidate: v2
-canary_percent: 5
