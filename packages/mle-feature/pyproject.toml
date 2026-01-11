@@ -1,0 +1,23 @@
+[project]
+name = "mle-feature"
+version = "0.1.0"
+description = "Feature lifecycle management for MLE"
+readme = "README.md"
+authors = [
+    { name = "Dylan Heyes", email = "dylanh@mahigaming.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "mle-eval",
+    "mle-rollout",
+    "mle-registry",
+    "typer>=0.12.0",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+mle-feature = "mle_feature:main"
+
+[build-system]
+requires = ["uv_build>=0.9.1,<0.10.0"]
+build-backend = "uv_build"

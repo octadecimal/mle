@@ -27,6 +27,7 @@ members = [
     "packages/mle-runtime",
     "packages/mle-eval",
     "packages/mle-rollout",
+    "packages/mle-feature",
 ]
 
 [tool.uv.sources]
@@ -35,6 +36,7 @@ mle-contracts = { workspace = true }
 mle-runtime = { workspace = true }
 mle-eval = { workspace = true }
 mle-rollout = { workspace = true }
+mle-feature = { workspace = true }
 
 [tool.ruff]
 line-length = 160
@@ -55,4 +57,4 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["mle_contracts", "mle_eval", "mle_registry", "mle_rollout", "mle_runtime"]
+known-first-party = ["mle_contracts", "mle_eval", "mle_feature", "mle_registry", "mle_rollout", "mle_runtime"]

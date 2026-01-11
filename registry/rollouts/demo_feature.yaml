@@ -1,0 +1,7 @@
+feature: demo_feature
+mode: full
+baseline: v1
+
+thresholds:
+  max_regression_percent: 10
+  max_policy_regressions: 0
