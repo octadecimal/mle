@@ -4,13 +4,15 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "typer>=0.12.0",
+]
 
 [tool.uv.workspace]
 members = [
-    "packages/contracts",
-    "packages/registry",
-    "packages/runtime",
-    "packages/eval",
-    "packages/rollout",
+    "packages/mle-contracts",
+    "packages/mle-registry",
+    "packages/mle-runtime",
+    "packages/mle-eval",
+    "packages/mle-rollout",
 ]

@@ -5,7 +5,9 @@
         "**/.hg": true,
         "**/.DS_Store": true,
         "**/Thumbs.db": true,
-        ".gitignore": true
+        ".gitignore": true,
+        ".vscode": true,
+        ".python-version": true
     },
     "hide-files.files": []
 }
