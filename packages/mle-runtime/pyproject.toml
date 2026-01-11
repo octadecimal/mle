@@ -7,7 +7,9 @@ authors = [
     { name = "Dylan Heyes", email = "dylanh@mahigaming.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "jinja2>=3.0.0",
+]
 
 [project.scripts]
 runtime = "mle_runtime:main"
