@@ -13,5 +13,8 @@
     "hide-files.files": [],
     "pylint.args": [
         "--max-line-length=160"
+    ],
+    "cSpell.words": [
+        "tmpl"
     ]
 }
