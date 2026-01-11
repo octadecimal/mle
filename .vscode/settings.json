@@ -9,5 +9,8 @@
         ".vscode": true,
         ".python-version": true
     },
-    "hide-files.files": []
+    "hide-files.files": [],
+    "pylint.args": [
+        "--max-line-length=160"
+    ]
 }
