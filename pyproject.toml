@@ -9,6 +9,7 @@ dependencies = [
     "mle-registry",
     "mle-contracts",
     "mle-runtime",
+    "mle-eval",
 ]
 
 [project.optional-dependencies]
@@ -32,6 +33,7 @@ members = [
 mle-registry = { workspace = true }
 mle-contracts = { workspace = true }
 mle-runtime = { workspace = true }
+mle-eval = { workspace = true }
 
 [tool.ruff]
 line-length = 160

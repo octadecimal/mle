@@ -7,10 +7,15 @@ authors = [
     { name = "Dylan Heyes", email = "dylanh@mahigaming.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "typer>=0.12.0",
+    "mle-registry",
+    "mle-contracts",
+    "mle-runtime",
+]
 
 [project.scripts]
-eval = "mle_eval:main"
+mle-eval = "mle_eval.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.9.1,<0.10.0"]
