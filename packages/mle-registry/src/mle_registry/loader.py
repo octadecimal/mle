@@ -1,3 +1,5 @@
+"""Module for loading registry artifacts (prompts, pipelines, policies, datasets, rollouts)."""
+
 from __future__ import annotations
 
 import json
@@ -8,7 +10,7 @@ import yaml
 
 
 class RegistryError(RuntimeError):
-    pass
+    """Exception raised for registry-related errors."""
 
 
 @dataclass(frozen=True)
