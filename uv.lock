@@ -241,7 +241,9 @@ source = { virtual = "." }
 dependencies = [
     { name = "mle-contracts" },
     { name = "mle-eval" },
+    { name = "mle-feature" },
     { name = "mle-registry" },
+    { name = "mle-rollout" },
     { name = "mle-runtime" },
     { name = "typer" },
 ]
@@ -258,7 +260,9 @@ dev = [
 requires-dist = [
     { name = "mle-contracts", editable = "packages/mle-contracts" },
     { name = "mle-eval", editable = "packages/mle-eval" },
+    { name = "mle-feature", editable = "packages/mle-feature" },
     { name = "mle-registry", editable = "packages/mle-registry" },
+    { name = "mle-rollout", editable = "packages/mle-rollout" },
     { name = "mle-runtime", editable = "packages/mle-runtime" },
     { name = "pylint", marker = "extra == 'dev'", specifier = ">=3.0.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },

@@ -10,6 +10,8 @@ dependencies = [
     "mle-contracts",
     "mle-runtime",
     "mle-eval",
+    "mle-rollout",
+    "mle-feature",
 ]
 
 [project.optional-dependencies]
