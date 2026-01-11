@@ -4,7 +4,6 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-import pytest
 import yaml
 
 from mle_eval.shadow_storage import write_shadow_record
@@ -47,7 +46,6 @@ def test_write_rollout_yaml_atomic(tmp_path: Path):
 
 def test_rollout_evaluate_health_check(tmp_path: Path, monkeypatch):
     """Test rollout evaluate with health check."""
-    from mle_eval.storage import find_repo_root
 
     # Setup registry structure
     registry = tmp_path / "registry"
@@ -88,7 +86,6 @@ def test_rollout_evaluate_health_check(tmp_path: Path, monkeypatch):
         )
 
     # All should pass
-    from mle_rollout.cli import evaluate
 
     # We can't easily test the CLI command directly, but we can test the logic
     records = []
@@ -110,7 +107,6 @@ def test_rollout_evaluate_health_check(tmp_path: Path, monkeypatch):
 
 def test_rollout_evaluate_with_regressions(tmp_path: Path, monkeypatch):
     """Test rollout evaluate detects regressions."""
-    from mle_eval.storage import find_repo_root
 
     # Setup registry structure
     registry = tmp_path / "registry"

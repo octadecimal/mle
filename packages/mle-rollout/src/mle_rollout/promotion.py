@@ -23,11 +23,7 @@ def check_eval_passed(feature: str, candidate_version: str) -> bool:
     for record_file in eval_runs_dir.glob("*.json"):
         try:
             record = json.loads(record_file.read_text(encoding="utf-8"))
-            if (
-                record.get("feature") == feature
-                and record.get("candidate_version") == candidate_version
-                and record.get("passed") is True
-            ):
+            if record.get("feature") == feature and record.get("candidate_version") == candidate_version and record.get("passed") is True:
                 # Check that all gates passed
                 gates = record.get("gates", [])
                 if all(gate.get("passed", False) for gate in gates):

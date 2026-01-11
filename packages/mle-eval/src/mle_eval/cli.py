@@ -42,8 +42,7 @@ def run(
     baseline_str = f" BASELINE={record.get('baseline_version')}" if record.get("baseline_version") else ""
     print(f"FEATURE={record['feature']} CANDIDATE={record['candidate_version']}{baseline_str} DATASET={record['dataset_version']}")
     print(
-        f"CASES={record['case_count']} SUCCESS={record['success_count']} "
-        f"FAILURES={len(record['failures'])} PASSED={str(record['passed']).lower()}",
+        f"CASES={record['case_count']} SUCCESS={record['success_count']} FAILURES={len(record['failures'])} PASSED={str(record['passed']).lower()}",
     )
 
     # Print gate results

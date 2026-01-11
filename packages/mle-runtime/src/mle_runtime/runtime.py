@@ -218,8 +218,7 @@ def invoke_active_feature(
                         logger.warning(f"Failed to record shadow diff: {e}")
             except Exception as e:
                 logger.warning(
-                    f"Shadow execution failed (non-blocking): feature={feature} "
-                    f"shadow={shadow_version} error={e}",
+                    f"Shadow execution failed (non-blocking): feature={feature} shadow={shadow_version} error={e}",
                 )
         except Exception as e:
             logger.warning(f"Failed to load shadow bundle: {e}")

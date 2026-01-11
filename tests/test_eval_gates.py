@@ -28,7 +28,7 @@ def test_policy_gate_passes():
     assert result["name"] == "policy"
     assert result["passed"] is True
     assert result["violations"] == 0
-    assert result["violation_details"] == []
+    assert not result["violation_details"]
 
 
 def test_policy_gate_fails_with_banned_phrase():

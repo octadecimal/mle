@@ -2,8 +2,6 @@
 
 from pathlib import Path
 
-import pytest
-
 from mle_contracts.feature_request import FeatureRequest
 from mle_registry.loader import RegistryPaths
 from mle_runtime.runtime import invoke_active_feature
@@ -64,7 +62,9 @@ canary_percent: 50
     # Create v1 and v2 artifacts
     for version in ["v1", "v2"]:
         (registry / "prompts" / "test" / f"{version}.jinja").write_text(f"Input {version}: {{ {{ input_text }} }}")
-        (registry / "pipelines" / "test" / f"{version}.yaml").write_text("stages:\n  - validate_input\n  - render_prompt\n  - invoke_model\n  - postprocess\n  - observe\n")
+        (registry / "pipelines" / "test" / f"{version}.yaml").write_text(
+            "stages:\n  - validate_input\n  - render_prompt\n  - invoke_model\n  - postprocess\n  - observe\n"
+        )
         (registry / "datasets" / "test" / f"golden.{version}.jsonl").write_text('{"member_id":"u1","input_text":"test"}\n')
     (registry / "policies" / "default" / "v1.yaml").write_text("banned_phrases: []\nmax_output_chars: 240\nterms: []\n")
 
@@ -103,7 +103,9 @@ candidate: v2
     # Create v1 and v2 artifacts
     for version in ["v1", "v2"]:
         (registry / "prompts" / "test" / f"{version}.jinja").write_text(f"Input {version}: {{ {{ input_text }} }}")
-        (registry / "pipelines" / "test" / f"{version}.yaml").write_text("stages:\n  - validate_input\n  - render_prompt\n  - invoke_model\n  - postprocess\n  - observe\n")
+        (registry / "pipelines" / "test" / f"{version}.yaml").write_text(
+            "stages:\n  - validate_input\n  - render_prompt\n  - invoke_model\n  - postprocess\n  - observe\n"
+        )
         (registry / "datasets" / "test" / f"golden.{version}.jsonl").write_text('{"member_id":"u1","input_text":"test"}\n')
     (registry / "policies" / "default" / "v1.yaml").write_text("banned_phrases: []\nmax_output_chars: 240\nterms: []\n")
 

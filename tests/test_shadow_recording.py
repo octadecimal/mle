@@ -3,9 +3,7 @@
 from datetime import UTC, datetime
 from pathlib import Path
 
-import pytest
-
-from mle_contracts.feature_request import FeatureRequest, FeatureResponse, Metadata
+from mle_contracts.feature_request import FeatureResponse, Metadata
 from mle_eval.shadow_analysis import compute_regression, compute_violations
 from mle_eval.shadow_storage import read_shadow_records, write_shadow_record
 

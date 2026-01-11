@@ -2,13 +2,9 @@
 
 from pathlib import Path
 
-import pytest
-import yaml
-
 
 def test_get_registry_paths(tmp_path: Path, monkeypatch):
     """Test getting registry paths."""
-    from mle_eval.storage import find_repo_root
 
     monkeypatch.setattr("mle_eval.storage.find_repo_root", lambda: tmp_path)
 
@@ -29,7 +25,6 @@ def test_get_registry_paths(tmp_path: Path, monkeypatch):
 
 def test_feature_init_creates_files(tmp_path: Path, monkeypatch):
     """Test feature init creates all necessary files."""
-    from mle_eval.storage import find_repo_root
 
     monkeypatch.setattr("mle_eval.storage.find_repo_root", lambda: tmp_path)
 
@@ -75,7 +70,6 @@ def test_feature_init_creates_files(tmp_path: Path, monkeypatch):
 
 def test_feature_bump_copies_files(tmp_path: Path, monkeypatch):
     """Test feature bump copies files correctly."""
-    from mle_eval.storage import find_repo_root
 
     monkeypatch.setattr("mle_eval.storage.find_repo_root", lambda: tmp_path)
 

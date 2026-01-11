@@ -45,7 +45,7 @@ def compute_violations(
                 format_violations += 1
 
         # Check must_match_regex
-        import re
+        import re  # noqa: PLC0415
 
         must_match_regex = format_config.get("must_match_regex", [])
         for pattern in must_match_regex:

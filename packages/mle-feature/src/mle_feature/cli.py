@@ -29,7 +29,7 @@ def _get_registry_paths() -> dict[str, Path]:
 @app.command()
 def init(
     feature: str = typer.Option(..., "--feature", "-f", help="Feature name"),
-    policy: str = typer.Option("default", "--policy", "-p", help="Policy name (default: default)"),
+    _policy: str = typer.Option("default", "--policy", "-p", help="Policy name (default: default)"),
 ) -> None:
     """
     Initialize a new feature with scaffolded files.
@@ -49,9 +49,7 @@ def init(
         typer.echo(f"⚠️  Prompt already exists: {prompt_path}", err=True)
     else:
         prompt_path.write_text(
-            "Rewrite the following message for clarity and friendliness.\n\n"
-            "Locale: {{ locale }}\n"
-            "Input: {{ input_text }}\n",
+            "Rewrite the following message for clarity and friendliness.\n\nLocale: {{ locale }}\nInput: {{ input_text }}\n",
             encoding="utf-8",
         )
         typer.echo(f"✓ Created prompt: {prompt_path}")
@@ -181,7 +179,7 @@ def promote(
     Runs offline eval, then advances rollout if gates pass.
     This is a convenience wrapper around mle-eval and mle-rollout.
     """
-    import subprocess
+    import subprocess  # noqa: PLC0415
 
     typer.echo(f"🚀 Promoting {feature} candidate={candidate} to {to_mode}")
 
@@ -192,6 +190,7 @@ def promote(
             ["uv", "run", "mle-eval", "run", "--feature", feature, "--candidate", candidate],
             capture_output=True,
             text=True,
+            check=False,
         )
         typer.echo(eval_result.stdout)
         if eval_result.stderr:
@@ -211,7 +210,7 @@ def promote(
     if apply:
         advance_cmd.append("--apply")
 
-    advance_result = subprocess.run(advance_cmd, capture_output=True, text=True)
+    advance_result = subprocess.run(advance_cmd, capture_output=True, text=True, check=False)
     typer.echo(advance_result.stdout)
     if advance_result.stderr:
         typer.echo(advance_result.stderr, err=True)

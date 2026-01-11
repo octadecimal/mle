@@ -1,7 +1,5 @@
 """Tests for eval runner functionality."""
 
-
-
 from mle_eval.runner import make_run_id, now_iso, run_eval
 
 
@@ -160,11 +158,10 @@ def test_run_eval_with_limit(tmp_path, monkeypatch):
     assert record["success_count"] == 3
 
 
-def test_run_eval_metadata_mismatch(tmp_path, monkeypatch):
+def test_run_eval_metadata_mismatch():
     """Test that metadata mismatch is caught and recorded as failure."""
     # This test would require mocking invoke_feature to return wrong metadata
     # For now, we'll test the structure - actual metadata check happens in integration
-    pass
 
 
 def test_run_eval_dataset_version(tmp_path, monkeypatch):

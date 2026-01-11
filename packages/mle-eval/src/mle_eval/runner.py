@@ -15,7 +15,7 @@ from mle_runtime.runtime import invoke_feature
 def make_run_id() -> str:
     """Generate a unique run ID with timestamp."""
     timestamp = datetime.now(UTC).strftime("%Y-%m-%dT%H%M%SZ")
-    short_hash = str(uuid4()).split("-")[0]
+    short_hash = str(uuid4()).split("-", maxsplit=1)[0]
     return f"{timestamp}-{short_hash}"
 
 
