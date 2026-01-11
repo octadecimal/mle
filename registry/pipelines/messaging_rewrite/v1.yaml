@@ -1,0 +1,6 @@
+stages:
+  - validate_input
+  - render_prompt
+  - invoke_model
+  - postprocess
+  - observe

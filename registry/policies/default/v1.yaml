@@ -1,0 +1,4 @@
+banned_phrases:
+  - 'password'
+max_output_chars: 240
+terms: []
