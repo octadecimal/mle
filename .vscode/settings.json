@@ -7,7 +7,8 @@
         "**/Thumbs.db": true,
         ".gitignore": true,
         ".vscode": true,
-        ".python-version": true
+        ".python-version": true,
+        ".venv": true
     },
     "hide-files.files": [],
     "pylint.args": [
