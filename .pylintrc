@@ -1,2 +1,9 @@
 [FORMAT]
 max-line-length=160
+
+[MESSAGES CONTROL]
+disable=
+    too-many-instance-attributes,
+    too-many-arguments,
+    chained-comparison,
+    duplicate-code

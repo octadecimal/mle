@@ -20,5 +20,6 @@ def main() -> None:
     print(f"  policy={bundle.policy_name}/{bundle.policy_version}")
     print(f"  golden_rows={len(bundle.golden)}")
 
+
 if __name__ == "__main__":
     main()

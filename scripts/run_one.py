@@ -31,5 +31,6 @@ def main() -> None:
     # Print the response.
     print(resp.model_dump_json(indent=2))
 
+
 if __name__ == "__main__":
     main()
