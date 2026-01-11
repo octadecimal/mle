@@ -314,10 +314,18 @@ version = "0.1.0"
 source = { editable = "packages/mle-rollout" }
 dependencies = [
     { name = "mle-eval" },
+    { name = "mle-registry" },
+    { name = "pyyaml" },
+    { name = "typer" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "mle-eval", editable = "packages/mle-eval" }]
+requires-dist = [
+    { name = "mle-eval", editable = "packages/mle-eval" },
+    { name = "mle-registry", editable = "packages/mle-registry" },
+    { name = "pyyaml", specifier = ">=6.0" },
+    { name = "typer", specifier = ">=0.12.0" },
+]
 
 [[package]]
 name = "mle-runtime"

@@ -1,4 +1,6 @@
 feature: messaging_rewrite
-mode: shadow
+mode: full
 baseline: v1
-candidate: v2
+thresholds:
+  max_regression_percent: 10
+  max_policy_regressions: 0

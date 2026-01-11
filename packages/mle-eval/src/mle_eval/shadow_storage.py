@@ -2,11 +2,23 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import UTC, datetime
 from pathlib import Path
 
 from mle_eval.storage import find_repo_root
+
+
+def hash_member_id(member_id: str | None) -> str | None:
+    """
+    Hash member_id for privacy.
+
+    Returns None if input is None, otherwise returns SHA256 hash (first 16 chars).
+    """
+    if member_id is None:
+        return None
+    return hashlib.sha256(member_id.encode()).hexdigest()[:16]
 
 
 def write_shadow_record(
@@ -48,7 +60,7 @@ def write_shadow_record(
 
     record = {
         "trace_id": trace_id,
-        "member_id": member_id,
+        "member_id": hash_member_id(member_id),  # Hash for privacy
         "timestamp": timestamp,
         "served_version": served_version,
         "shadow_version": shadow_version,

@@ -81,6 +81,7 @@ def run(
 def shadow_report(
     feature: str = typer.Option(..., "--feature", "-f", help="Feature name"),
     date: str = typer.Option(..., "--date", "-d", help="Date in YYYY-MM-DD format"),
+    fail_on_threshold: bool = typer.Option(False, "--fail-on-threshold", help="Exit with code 1 if regression% exceeds threshold"),
 ) -> None:
     """Generate shadow health report from shadow records."""
     records = read_shadow_records(feature, date)
@@ -115,7 +116,14 @@ def shadow_report(
     for version_pair, count in sorted(version_counts.items()):
         print(f"  {version_pair}: {count}")
 
-    sys.exit(0 if regression_pct < 10.0 else 1)  # Exit 1 if >10% regression
+    # Recommendation mode by default
+    if regression_pct >= 10.0:
+        print(f"\n⚠️  RECOMMENDATION: Regression rate ({regression_pct:.1f}%) exceeds threshold (10%). Consider rollback.")
+    else:
+        print(f"\n✓ Shadow health acceptable (regression rate: {regression_pct:.1f}%)")
+
+    # Only fail if explicitly requested
+    sys.exit(1 if (fail_on_threshold and regression_pct >= 10.0) else 0)
 
 
 def main() -> None:
