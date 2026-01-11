@@ -39,9 +39,9 @@ class RegistryPaths:
         """Construct path to a dataset file."""
         return self.root / "datasets" / feature / f"golden.{version}.jsonl"
 
-    def rollout_path(self, feature: str, version: str) -> Path:
+    def rollout_path(self, feature: str) -> Path:
         """Construct path to a rollout configuration file."""
-        return self.root / "rollouts" / feature / f"{version}.yaml"
+        return self.root / "rollouts" / f"{feature}.yaml"
 
 
 def _read_text(path: Path) -> str:
@@ -117,6 +117,40 @@ class FeatureBundle:
     policy_version: str
     policy: dict[str, Any]
     golden: list[dict[str, Any]]
+
+
+def load_rollout(paths: RegistryPaths, feature: str) -> dict[str, Any]:
+    """Load and parse rollout configuration from the registry."""
+    path = paths.rollout_path(feature)
+    if not path.exists():
+        raise RegistryError(f"Missing rollout config: {path}")
+    raw = _read_text(path)
+    try:
+        data = yaml.safe_load(raw)
+    except Exception as e:
+        raise RegistryError(f"Failed to parse rollout YAML: {path} - {e}") from e
+    if not isinstance(data, dict):
+        raise RegistryError(f"Rollout must be a YAML mapping: {path}")
+
+    # Validate required fields
+    mode = data.get("mode")
+    if mode not in ("full", "shadow", "canary"):
+        raise RegistryError(f"Invalid rollout mode: {mode}. Must be 'full', 'shadow', or 'canary'")
+
+    if "baseline" not in data:
+        raise RegistryError("Rollout missing required field: baseline")
+
+    if mode in ("shadow", "canary"):
+        if "candidate" not in data:
+            raise RegistryError(f"Rollout mode '{mode}' requires 'candidate' field")
+        if mode == "canary":
+            canary_percent = data.get("canary_percent")
+            if canary_percent is None:
+                raise RegistryError("Rollout mode 'canary' requires 'canary_percent' field")
+            if not isinstance(canary_percent, int) or canary_percent < 0 or canary_percent > 100:
+                raise RegistryError(f"canary_percent must be an integer between 0 and 100, got: {canary_percent}")
+
+    return data
 
 
 def load_feature_bundle(

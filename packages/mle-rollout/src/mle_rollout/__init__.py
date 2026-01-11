@@ -1,6 +1,5 @@
-"""Rollout package for MLE feature deployment."""
+"""Rollout control plane for MLE features."""
 
+from mle_rollout.promotion import check_eval_passed, require_eval_passed
 
-def main() -> None:
-    """Entry point for mle-rollout package."""
-    print("Hello from mle_rollout!")
+__all__ = ["check_eval_passed", "require_eval_passed"]

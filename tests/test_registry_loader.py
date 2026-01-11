@@ -23,7 +23,7 @@ def test_registry_paths_construction():
     assert paths.pipeline_path("test_feature", "v1") == root / "pipelines" / "test_feature" / "v1.yaml"
     assert paths.policy_path("default", "v1") == root / "policies" / "default" / "v1.yaml"
     assert paths.dataset_path("test_feature", "v1") == root / "datasets" / "test_feature" / "golden.v1.jsonl"
-    assert paths.rollout_path("test_feature", "v1") == root / "rollouts" / "test_feature" / "v1.yaml"
+    assert paths.rollout_path("test_feature") == root / "rollouts" / "test_feature.yaml"
 
 
 def test_load_prompt_missing_file(tmp_path):

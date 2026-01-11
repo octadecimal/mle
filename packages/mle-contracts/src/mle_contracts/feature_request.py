@@ -41,6 +41,9 @@ class Metadata(BaseModel):
     policy_name: str
     policy_version: str
     model_id: str = "stub"
+    rollout_mode: str | None = Field(None, description="Rollout mode: full, shadow, or canary")
+    served_version: str | None = Field(None, description="Version that was served to the user")
+    shadow_version: str | None = Field(None, description="Version that was shadow-executed (if any)")
 
 
 class FeatureResponse(BaseModel):

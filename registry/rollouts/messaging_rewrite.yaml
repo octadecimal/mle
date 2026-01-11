@@ -1,0 +1,5 @@
+feature: messaging_rewrite
+mode: canary
+baseline: v1
+candidate: v2
+canary_percent: 5

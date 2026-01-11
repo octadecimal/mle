@@ -312,6 +312,12 @@ requires-dist = [{ name = "pyyaml", specifier = ">=6.0" }]
 name = "mle-rollout"
 version = "0.1.0"
 source = { editable = "packages/mle-rollout" }
+dependencies = [
+    { name = "mle-eval" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "mle-eval", editable = "packages/mle-eval" }]
 
 [[package]]
 name = "mle-runtime"
@@ -319,10 +325,14 @@ version = "0.1.0"
 source = { editable = "packages/mle-runtime" }
 dependencies = [
     { name = "jinja2" },
+    { name = "mle-rollout" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "jinja2", specifier = ">=3.0.0" }]
+requires-dist = [
+    { name = "jinja2", specifier = ">=3.0.0" },
+    { name = "mle-rollout", editable = "packages/mle-rollout" },
+]
 
 [[package]]
 name = "packaging"

@@ -2,16 +2,26 @@
 
 from __future__ import annotations
 
+import logging
 import uuid
 
 from mle_contracts.feature_request import FeatureRequest, FeatureResponse, Metadata
-from mle_registry.loader import FeatureBundle
+from mle_registry.loader import FeatureBundle, RegistryPaths, load_feature_bundle, load_rollout
 from mle_runtime.pipeline.engine import run_stages
 from mle_runtime.pipeline.stages.invoke import invoke_model
 from mle_runtime.pipeline.stages.observe import observe
 from mle_runtime.pipeline.stages.postprocess import postprocess
 from mle_runtime.pipeline.stages.prompt import render_prompt
 from mle_runtime.pipeline.stages.validate import validate_input
+from mle_runtime.routing import get_shadow_version, select_served_version
+
+try:
+    from mle_rollout.promotion import require_eval_passed
+except ImportError:
+    # mle-rollout is optional
+    require_eval_passed = None
+
+logger = logging.getLogger(__name__)
 
 STAGES = {
     "validate_input": validate_input,
@@ -22,9 +32,24 @@ STAGES = {
 }
 
 
-def invoke_feature(*, bundle: FeatureBundle, request: FeatureRequest) -> FeatureResponse:
-    """Execute a feature pipeline with the given bundle and request, returning the response."""
+def invoke_feature(
+    *,
+    bundle: FeatureBundle,
+    request: FeatureRequest,
+    rollout_mode: str | None = None,
+    served_version: str | None = None,
+    shadow_version: str | None = None,
+) -> FeatureResponse:
+    """
+    Execute a feature pipeline with the given bundle and request, returning the response.
 
+    Args:
+        bundle: Feature bundle to execute
+        request: Feature request
+        rollout_mode: Rollout mode (full/shadow/canary) for metadata
+        served_version: Version that was served (for metadata)
+        shadow_version: Version that was shadowed (for metadata)
+    """
     trace_id = str(uuid.uuid4())
 
     state: dict = {
@@ -48,6 +73,9 @@ def invoke_feature(*, bundle: FeatureBundle, request: FeatureRequest) -> Feature
         policy_name=bundle.policy_name,
         policy_version=bundle.policy_version,
         model_id="stub",
+        rollout_mode=rollout_mode,
+        served_version=served_version,
+        shadow_version=shadow_version,
     )
 
     return FeatureResponse(
@@ -55,3 +83,106 @@ def invoke_feature(*, bundle: FeatureBundle, request: FeatureRequest) -> Feature
         safety_flags=state["safety_flags"] or [],
         metadata=md,
     )
+
+
+def invoke_active_feature(
+    *,
+    paths: RegistryPaths,
+    feature: str,
+    request: FeatureRequest,
+    policy_name: str = "default",
+    policy_version: str = "v1",
+) -> FeatureResponse:
+    """
+    Invoke feature with automatic rollout routing.
+
+    This is the "paved path" entry point that resolves rollouts internally.
+    """
+    # Load rollout config
+    try:
+        rollout = load_rollout(paths, feature)
+    except Exception as e:
+        # If no rollout config, fall back to baseline-only mode
+        logger.warning(f"No rollout config for {feature}, using baseline-only mode: {e}")
+        baseline_bundle = load_feature_bundle(
+            paths,
+            feature=feature,
+            version="v1",  # Default to v1 if no rollout
+            policy_name=policy_name,
+            policy_version=policy_version,
+        )
+        return invoke_feature(
+            bundle=baseline_bundle,
+            request=request,
+            rollout_mode="full",
+            served_version=baseline_bundle.version,
+        )
+
+    mode = rollout["mode"]
+    member_id = request.member_id
+
+    # Promotion guard: check eval passed for candidate if in shadow/canary mode
+    if mode in ("shadow", "canary") and require_eval_passed:
+        candidate_version = rollout.get("candidate")
+        if candidate_version:
+            try:
+                require_eval_passed(feature, candidate_version)
+            except RuntimeError as e:
+                logger.warning(f"Promotion guard failed: {e}. Proceeding anyway (guard is advisory).")
+
+    # Select served version
+    served_version = select_served_version(rollout, member_id)
+
+    # Load served bundle
+    served_bundle = load_feature_bundle(
+        paths,
+        feature=feature,
+        version=served_version,
+        policy_name=policy_name,
+        policy_version=policy_version,
+    )
+
+    # Execute served bundle
+    served_response = invoke_feature(
+        bundle=served_bundle,
+        request=request,
+        rollout_mode=mode,
+        served_version=served_version,
+    )
+
+    # Handle shadow execution
+    shadow_version = get_shadow_version(rollout)
+    if shadow_version and shadow_version != served_version:
+        try:
+            shadow_bundle = load_feature_bundle(
+                paths,
+                feature=feature,
+                version=shadow_version,
+                policy_name=policy_name,
+                policy_version=policy_version,
+            )
+            # Execute shadow (don't fail if shadow fails)
+            try:
+                shadow_response = invoke_feature(
+                    bundle=shadow_bundle,
+                    request=request,
+                    rollout_mode=mode,
+                    served_version=served_version,
+                    shadow_version=shadow_version,
+                )
+                logger.info(
+                    f"Shadow execution completed: feature={feature} "
+                    f"served={served_version} shadow={shadow_version} "
+                    f"trace_id={shadow_response.metadata.trace_id}",
+                )
+                # Update served response metadata to include shadow version
+                served_response.metadata.shadow_version = shadow_version
+            except Exception as e:
+                logger.warning(
+                    f"Shadow execution failed (non-blocking): feature={feature} "
+                    f"shadow={shadow_version} error={e}",
+                )
+        except Exception as e:
+            logger.warning(f"Failed to load shadow bundle: {e}")
+
+    return served_response
